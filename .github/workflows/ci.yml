@@ -1,0 +1,136 @@
+# Copyright The LociMem Authors.
+# SPDX-License-Identifier: Apache-2.0
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test & Eval (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint with ruff
+        run: uv run ruff check src tests eval
+
+      - name: Check formatting with ruff
+        run: uv run ruff format --check src tests eval
+
+      - name: Type check with basedpyright
+        run: uv run basedpyright src tests eval
+
+      - name: Run black-box tests
+        run: uv run pytest
+
+      - name: Run offline A/B evaluation (hybrid)
+        run: |
+          uv run python -m eval \
+            --datasets eval/datasets \
+            --output-dir "${RUNNER_TEMP}/eval-hybrid"
+
+      - name: Run offline A/B evaluation (lexical-only)
+        run: |
+          uv run python -m eval \
+            --datasets eval/datasets \
+            --output-dir "${RUNNER_TEMP}/eval-lexical" \
+            --lexical-only
+
+  license:
+    name: License Headers
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check license headers
+        uses: apache/skywalking-eyes/header@a196742f472feaffafea537ce5a2a4c3c53a8de4 # v0.9.0
+        with:
+          config: .licenserc.yaml
+          mode: check
+          token: ""
+
+  build:
+    name: Build & Verify Package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+
+      - name: Build wheel and sdist
+        run: uv build --out-dir "${RUNNER_TEMP}/dist"
+
+      - name: Verify wheel and sdist contents
+        run: |
+          uv run --no-project python - "${RUNNER_TEMP}/dist" <<'PY'
+          import sys, tarfile, zipfile
+          from pathlib import Path
+
+          dist = Path(sys.argv[1])
+          (whl,), (sdist,) = sorted(dist.glob("*.whl")), sorted(dist.glob("*.tar.gz"))
+          bad = {"eval", "tests", "local", "__pycache__", ".pytest_cache", ".ruff_cache", ".git", ".venv"}
+
+          def check(names: list[str], prefix: str, strip_root: bool) -> None:
+              paths = [Path(*Path(n).parts[1:]) if strip_root else Path(n) for n in names]
+              for p in paths:
+                  if any(part in bad for part in p.parts) or p.suffix in {".pyc", ".pyo"}:
+                      raise SystemExit(f"Forbidden entry: {p}")
+              rels = {p.as_posix() for p in paths}
+              assert f"{prefix}py.typed" in rels
+              assert any(r.startswith(f"{prefix}storage/_migrations/") and r.endswith(".sql") for r in rels)
+
+          with zipfile.ZipFile(whl) as zf:
+              check(zf.namelist(), "locimem/", False)
+          with tarfile.open(sdist, "r:gz") as tf:
+              check(tf.getnames(), "src/locimem/", True)
+          PY
+
+      - name: Smoke-test wheel import and migrations
+        run: |
+          for whl in "${RUNNER_TEMP}/dist/"*.whl; do
+            uv run --isolated --no-project --with "${whl}" python - <<'PY'
+          import asyncio, tempfile
+          from pathlib import Path
+          from locimem.storage import SQLiteMemoryStore
+
+          async def main() -> None:
+              with tempfile.TemporaryDirectory() as tmp:
+                  db = Path(tmp) / "smoke.db"
+                  async with SQLiteMemoryStore(db):
+                      assert db.is_file()
+
+          asyncio.run(main())
+          PY
+          done

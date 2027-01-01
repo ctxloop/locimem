@@ -1,0 +1,32 @@
+# Copyright The LociMem Authors.
+# SPDX-License-Identifier: Apache-2.0
+
+header:
+  license:
+    spdx-id: Apache-2.0
+    copyright-owner: The LociMem Authors
+    content: |
+      Copyright The LociMem Authors.
+      SPDX-License-Identifier: Apache-2.0
+
+  paths-ignore:
+    - '**/*.md'
+    - '**/*.json'
+    - '**/*.jsonl'
+    - 'src/locimem/storage/_migrations/*.sql'
+    - '**/*.svg'
+    - '**/*.png'
+    - '**/*.jpg'
+    - '**/*.webp'
+    - '**/*.gif'
+    - '**/*.lock'
+    - '**/.gitkeep'
+    - '**/.gitignore'
+    - '.gitattributes'
+    - '.python-version'
+    - '.licenserc.yaml'
+    - '**/py.typed'
+    - '**/LICENSE'
+    - 'NOTICE'
+    - '.env*'
+    - '.github/**'

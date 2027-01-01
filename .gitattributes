@@ -1,0 +1,29 @@
+# Normalize line endings across macOS, Linux, and Windows.
+* text=auto eol=lf
+
+# Keep text, config, SQL migrations, and shell scripts on LF.
+*.py text eol=lf
+*.pyi text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.sql text eol=lf
+*.sh text eol=lf
+
+# Evaluation datasets and test fixtures must produce identical bytes on every platform.
+eval/** text eol=lf
+tests/fixtures/** text eol=lf
+
+# Explicitly mark binary assets so Git never alters bytes.
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary

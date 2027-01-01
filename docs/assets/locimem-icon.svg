@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title">
+  <title id="title">LociMem</title>
+  <path d="M10 20C10 14.477 14.477 10 20 10H38V21H21V46H10V20Z" fill="#0F172A"/>
+  <path d="M54 44C54 49.523 49.523 54 44 54H26V43H43V18H54V44Z" fill="#0D7A78"/>
+  <rect x="27" y="27" width="10" height="10" rx="2.5" fill="#0F172A"/>
+</svg>
