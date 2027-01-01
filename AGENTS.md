@@ -62,7 +62,7 @@ locimem/
 
 ### Observability and Evaluation
 
-- Emit structured local traces for online recall with metadata and metrics only; never persist raw chat, query, derived memory text, unsalted content or query hashes, or raw exception messages.
+- Emit structured local traces and `locimem` controlled-degradation logs with metadata and metrics only; never persist or log raw text, unsalted hashes, raw exceptions/tracebacks, or sensitive context IDs.
 - Meter token usage for every engine-initiated LLM and embedding call.
 - Keep `eval/` datasets and core assertions in structured, language-agnostic formats such as JSONL.
 - Keep `eval/` fixtures dual-mode compatible (offline deterministic and `--live`), pairing dual security/utility oracles and near-miss distractors with fail-closed zero-text reporting (never write leaked reports to disk).
@@ -83,7 +83,7 @@ locimem/
 - Use bilingual RFCs for major design proposals and bilingual ADRs for finalized decisions, including rejected experiments with evidence.
 - Keep RFC filenames short and layer-focused. Keep RFCs self-contained with strict chronological dependencies — never reference living docs like [SECURITY.md](SECURITY.md) or forward-reference later RFC numbers — frame cross-language properties as format and ABI interoperability rather than commitments to future multi-language rewrites, and promote `Status` to `Accepted` before implementation.
 - Keep ADRs architecture-level and concise: cite public components and RFC-aligned semantic parameter names instead of private module paths or internal identifiers. Record only independent rejected mechanisms (not 1D grid steps), drop logically equivalent columns and repeated dataset counts, separate frozen-snapshot ablation from fresh `--live` runs into distinct tables, use canonical model/benchmark/gate names, and distinguish default-value changes from API-signature stability.
-- Update docs — including [SECURITY.md](SECURITY.md) for privacy or write-authority changes — whenever public interfaces, schema ABI, or architectural boundaries change; never publish speculative drafts as active docs.
+- Update docs — including [SECURITY.md](SECURITY.md) for privacy or write-authority changes — whenever public interfaces, schema ABI, or architectural boundaries change; never publish speculative drafts or declare unimplemented features or optional dependencies as active capabilities.
 - Keep source file license headers aligned with [.licenserc.yaml](.licenserc.yaml): `Copyright The LociMem Authors.` and `SPDX-License-Identifier: Apache-2.0`.
 - Keep all docs, code comments, fixtures, and commits self-contained using repository paths or public URLs only. Never commit secrets, `.env` files, local databases, private host details, or personal configs.
 - When the workspace holds multiple change sets or unreviewed RFCs/modules, stage and commit only the explicitly reviewed and approved scope; never sweep unreviewed drafts or separate RFCs into a commit batch.
